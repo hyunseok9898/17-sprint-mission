@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.Instant;
 import java.util.UUID;
 
 @Getter
@@ -13,8 +14,8 @@ public class Message implements Serializable {
 
     // 공통 필드
     private final UUID id;
-    private final Long createdAt;
-    private Long updatedAt;
+    private final Instant createdAt;
+    private Instant updatedAt;
 
     // 고유 필드
     public String content;
@@ -23,7 +24,7 @@ public class Message implements Serializable {
 
     public Message(String content, UUID channelId, UUID authorId) {
         this.id = UUID.randomUUID();
-        this.createdAt = System.currentTimeMillis();
+        this.createdAt = Instant.now();
         this.updatedAt = createdAt;
         this.content = content;
         this.channelId = channelId;
@@ -34,7 +35,7 @@ public class Message implements Serializable {
     public void update(String content) {
         if (content != null && !content.equals(this.content)) {
             this.content = content;
-            this.updatedAt = System.currentTimeMillis();
+            this.updatedAt = Instant.now();
         }
     }
 
