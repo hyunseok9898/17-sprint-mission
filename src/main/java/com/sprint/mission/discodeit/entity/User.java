@@ -29,7 +29,7 @@ public class User implements Serializable {
         this.updatedAt = this.createdAt;
         this.username = username;
         this.email = email;
-        this. password = password;
+        this.password = password;
         this.profileId = profileId;
     }
 
