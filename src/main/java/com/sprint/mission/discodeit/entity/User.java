@@ -60,6 +60,7 @@ public class User implements Serializable {
         }
         if (email != null && !email.equals(this.email)) {
             this.email = email;
+            changed = true;
         }
         if (password != null && !password.equals(this.password)) {
             this.password = password;
