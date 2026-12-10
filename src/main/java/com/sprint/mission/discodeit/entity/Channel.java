@@ -1,9 +1,12 @@
 package com.sprint.mission.discodeit.entity;
 
+import lombok.Getter;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.UUID;
 
+@Getter
 public class Channel implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -15,7 +18,7 @@ public class Channel implements Serializable {
 
     // 고유 필드
     private final ChannelType type;
-    public String name;
+    private String name;
     private String description;
 
     public Channel(ChannelType type, String name, String description) {
@@ -25,30 +28,6 @@ public class Channel implements Serializable {
         this.type = type;
         this.name = name;
         this.description = description;
-    }
-
-    public ChannelType getType() {
-        return type;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public Long getCreatedAt() {
-        return createdAt;
-    }
-
-    public Long getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
     }
 
     public void update(String name, String description){
