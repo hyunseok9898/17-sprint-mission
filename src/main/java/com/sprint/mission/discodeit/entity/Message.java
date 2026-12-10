@@ -5,6 +5,8 @@ import lombok.Getter;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -19,16 +21,18 @@ public class Message implements Serializable {
 
     // 고유 필드
     public String content;
-    private UUID channelId;
-    private UUID authorId;
+    private final UUID channelId;
+    private final UUID authorId;
+    private final List<UUID> attachmentIds;
 
-    public Message(String content, UUID channelId, UUID authorId) {
+    public Message(String content, UUID channelId, UUID authorId, List<UUID> attachmentIds) {
         this.id = UUID.randomUUID();
         this.createdAt = Instant.now();
         this.updatedAt = createdAt;
         this.content = content;
         this.channelId = channelId;
         this.authorId = authorId;
+        this.attachmentIds = (attachmentIds == null) ? new ArrayList<>() : new ArrayList<>(attachmentIds);
     }
 
 
@@ -48,6 +52,7 @@ public class Message implements Serializable {
                 ", content='" + content + '\'' +
                 ", channelId=" + channelId +
                 ", authorId=" + authorId +
+                ", attachmentIds=" + attachmentIds +
                 '}';
     }
 }

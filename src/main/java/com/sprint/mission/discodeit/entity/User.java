@@ -21,14 +21,16 @@ public class User implements Serializable {
     private String username;
     private String email;
     private String password;
+    private UUID profileId;
 
-    public User(String username, String email, String password) {
+    public User(String username, String email, String password, UUID profileId) {
         this.id = UUID.randomUUID();
         this.createdAt = Instant.now();
         this.updatedAt = this.createdAt;
         this.username = username;
         this.email = email;
         this. password = password;
+        this.profileId = profileId;
     }
 
 
@@ -56,11 +58,12 @@ public class User implements Serializable {
     @Override
     public String toString() {
         return "User{" +
-                "email='" + email + '\'' +
-                ", username='" + username + '\'' +
-                ", updatedAt=" + updatedAt +
+                "id=" + id +
                 ", createdAt=" + createdAt +
-                ", id=" + id +
+                ", updatedAt=" + updatedAt +
+                ", username='" + username + '\'' +
+                ", email='" + email + '\'' +
+                ", profileId=" + profileId +
                 '}';
     }
 }

@@ -29,7 +29,7 @@ public class BasicMessageService implements MessageService {
             throw new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + channelId);
         }
 
-        Message message = new Message(content, channelId, authorId);
+        Message message = new Message(content, channelId, authorId, List.of());
         return messageRepository.save(message);
     }
 
