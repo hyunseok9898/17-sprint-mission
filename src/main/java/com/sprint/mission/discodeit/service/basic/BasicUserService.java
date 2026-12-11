@@ -2,6 +2,7 @@ package com.sprint.mission.discodeit.service.basic;
 
 import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
 import com.sprint.mission.discodeit.dto.request.UserCreateRequest;
+import com.sprint.mission.discodeit.dto.response.UserDto;
 import com.sprint.mission.discodeit.entity.BinaryContent;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.UserStatus;
@@ -65,19 +66,23 @@ public class BasicUserService implements UserService {
     }
 
     @Override
-    public User find(UUID id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("User를 찾을 수 없습니다. id=" + id));
+    public UserDto find(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User를 찾을 수 없습니다. id=" + userId));
+        return toDto(user);
     }
 
     @Override
-    public List<User> findAll() {
-        return userRepository.findAll();
+    public List<UserDto> findAll() {
+        return userRepository.findAll().stream()
+                .map(this::toDto)
+                .toList();
     }
 
     @Override
     public User update(UUID id, String username, String email, String password) {
-        User user = find(id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("User를 찾을 수 없습니다. id=" + id));
         user.update(username, email, password);
         return userRepository.save(user);          // 저장소가 무엇이든 항상 다시 저장
     }
@@ -88,5 +93,19 @@ public class BasicUserService implements UserService {
             throw new NoSuchElementException("User를 찾을 수 없습니다. id=" + id);
         }
         userRepository.deleteById(id);
+    }
+
+    private UserDto toDto(User user) {
+        Optional<UserStatus> userStatus = userStatusRepository.findByUserId(user.getId());
+        boolean online = userStatus.isPresent() && userStatus.get().isOnline();
+        return new UserDto(
+                user.getId(),
+                user.getCreatedAt(),
+                user.getUpdatedAt(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getProfileId(),
+                online
+        );
     }
 }
