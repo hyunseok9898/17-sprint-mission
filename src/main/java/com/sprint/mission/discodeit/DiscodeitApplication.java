@@ -1,9 +1,11 @@
 package com.sprint.mission.discodeit;
 
 import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
+import com.sprint.mission.discodeit.dto.request.LoginRequest;
 import com.sprint.mission.discodeit.dto.request.UserCreateRequest;
 import com.sprint.mission.discodeit.dto.request.UserUpdateRequest;
 import com.sprint.mission.discodeit.entity.*;
+import com.sprint.mission.discodeit.service.AuthService;
 import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.service.UserService;
@@ -44,6 +46,7 @@ public class DiscodeitApplication {
         UserService userService = context.getBean(UserService.class);
         ChannelService channelService = context.getBean(ChannelService.class);
         MessageService messageService = context.getBean(MessageService.class);
+        AuthService authService = context.getBean(AuthService.class);
 
         // 셋업
         User user = setupUser(userService);
@@ -55,6 +58,7 @@ public class DiscodeitApplication {
         // 1차 시나리오 진행
         System.out.println();
         userTest(userService);
+        authTest(authService, userService);
         channelTest(channelService);
         messageTest(messageService, userService, channelService);
         messageValidationTest(messageService, userService, channelService);
@@ -218,5 +222,28 @@ public class DiscodeitApplication {
 
         System.out.println("[검증] 4.저장 개수 확인");
         System.out.println("검증 전 " + before + "개 → 검증 후 " + messageService.findAll().size() + "개");
+    }
+
+    private static void authTest(AuthService authService, UserService userService) {
+        System.out.println("========== Auth 테스트 ==========");
+        userService.create(new UserCreateRequest("loginer", "loginer@example.com", "pass1234"), Optional.empty());
+
+        System.out.println("[Auth] 1.로그인 성공");
+        System.out.println("결과: " + authService.login(new LoginRequest("loginer", "pass1234")));
+
+        System.out.println("[Auth] 2.틀린 비밀번호");
+        try {
+            authService.login(new LoginRequest("loginer", "wrong"));
+        } catch (IllegalArgumentException e) {
+            System.out.println("실패: " + e.getMessage());
+        }
+
+        System.out.println("[Auth] 3.없는 username");
+        try {
+            authService.login(new LoginRequest("nobody", "pass1234"));
+        } catch (IllegalArgumentException e) {
+            System.out.println("실패: " + e.getMessage());
+        }
+        System.out.println();
     }
 }
