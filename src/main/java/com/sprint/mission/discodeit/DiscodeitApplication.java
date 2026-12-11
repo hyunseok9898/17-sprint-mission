@@ -1,9 +1,6 @@
 package com.sprint.mission.discodeit;
 
-import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
-import com.sprint.mission.discodeit.dto.request.LoginRequest;
-import com.sprint.mission.discodeit.dto.request.UserCreateRequest;
-import com.sprint.mission.discodeit.dto.request.UserUpdateRequest;
+import com.sprint.mission.discodeit.dto.request.*;
 import com.sprint.mission.discodeit.entity.*;
 import com.sprint.mission.discodeit.service.AuthService;
 import com.sprint.mission.discodeit.service.ChannelService;
@@ -30,7 +27,7 @@ public class DiscodeitApplication {
     }
 
     static Channel setupChannel(ChannelService channelService) {
-        Channel channel = channelService.create(ChannelType.PUBLIC, "공지", "공지 채널입니다.");
+        Channel channel = channelService.createPublic(new PublicChannelCreateRequest("공지", "공지 채널입니다."));
         return channel;
     }
 
@@ -121,8 +118,8 @@ public class DiscodeitApplication {
         System.out.println("========== Channel 테스트 ==========");
 
         System.out.println("[Channel] 1.등록");
-        Channel channel1 = channelService.create(ChannelType.PUBLIC, "일반", "자유롭게 이야기하는 곳");
-        Channel channel2 = channelService.create(ChannelType.PUBLIC, "공지", "공지사항 채널");
+        Channel channel1 = channelService.createPublic(new PublicChannelCreateRequest("일반", "자유롭게 이야기하는 곳"));
+        Channel channel2 = channelService.createPublic(new PublicChannelCreateRequest("공지", "공지사항 채널"));
         System.out.println("등록: " + channel1);
         System.out.println("등록: " + channel2);
 
@@ -159,7 +156,7 @@ public class DiscodeitApplication {
                 new UserCreateRequest("writer", "writer@example.com", "0000"),
                 Optional.empty()
         );
-        Channel channel = channelService.create(ChannelType.PUBLIC, "질문", "질문하는 채널");
+        Channel channel = channelService.createPublic(new PublicChannelCreateRequest( "질문", "질문하는 채널"));
 
         System.out.println("[Message] 1.등록");
         Message message1 = messageService.create("안녕하세요", channel.getId(), author.getId());
@@ -199,7 +196,7 @@ public class DiscodeitApplication {
                 new UserCreateRequest("checker", "checker@example.com", "0000"),
                 Optional.empty()
         );
-        Channel channel = channelService.create(ChannelType.PUBLIC, "검증", "검증용 채널");
+        Channel channel = channelService.createPublic(new PublicChannelCreateRequest("검증", "검증용 채널"));
         int before = messageService.findAll().size();
 
         System.out.println("[검증] 1.없는 작성자로 생성");
