@@ -122,11 +122,25 @@ public class BasicUserService implements UserService {
     }
 
     @Override
-    public void delete(UUID id) {
-        if (!userRepository.existsById(id)) {
-            throw new NoSuchElementException("User를 찾을 수 없습니다. id=" + id);
+    public void delete(UUID userId) {
+        // 지울 User 꺼내기 (없으면 예외)
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User를 찾을 수 없습니다. id=" + userId));
+
+        // 프로필 이미지 삭제 (있을 때만)
+        UUID profiledId = user.getProfileId();
+        if (profiledId != null) {
+            binaryContentRepository.deleteById(profiledId);
         }
-        userRepository.deleteById(id);
+
+        // UserStatus 삭제
+        Optional<UserStatus> userStatus = userStatusRepository.findByUserId(userId);
+        if (userStatus.isPresent()) {
+            userStatusRepository.deleteById(userStatus.get().getId());
+        }
+
+        // User 삭제
+        userRepository.deleteById(userId);
     }
 
     private UserDto toDto(User user) {

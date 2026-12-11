@@ -21,5 +21,5 @@ public interface UserService {
                 UserUpdateRequest userUpdateRequest,
                 Optional<BinaryContentCreateRequest> profileCreateRequest);
 
-    void delete(UUID id);
+    void delete(UUID userId);
 }
