@@ -34,7 +34,7 @@ public class User implements Serializable {
     }
 
 
-    public void update(String username, String email, String password) {
+    public void update(String username, String email, String password, UUID profileId) {
         boolean changed = false;
 
         if (username != null && !username.equals(this.username)) {
@@ -47,6 +47,10 @@ public class User implements Serializable {
         }
         if (password != null && !password.equals(this.password)) {
             this.password = password;
+            changed = true;
+        }
+        if (profileId != null && !profileId.equals(this.profileId)) {
+            this.profileId = profileId;
             changed = true;
         }
 

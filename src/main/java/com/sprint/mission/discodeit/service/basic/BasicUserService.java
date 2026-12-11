@@ -2,6 +2,7 @@ package com.sprint.mission.discodeit.service.basic;
 
 import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
 import com.sprint.mission.discodeit.dto.request.UserCreateRequest;
+import com.sprint.mission.discodeit.dto.request.UserUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.UserDto;
 import com.sprint.mission.discodeit.entity.BinaryContent;
 import com.sprint.mission.discodeit.entity.User;
@@ -80,11 +81,44 @@ public class BasicUserService implements UserService {
     }
 
     @Override
-    public User update(UUID id, String username, String email, String password) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("User를 찾을 수 없습니다. id=" + id));
-        user.update(username, email, password);
-        return userRepository.save(user);          // 저장소가 무엇이든 항상 다시 저장
+    public User update(UUID userId, UserUpdateRequest userUpdateRequest,
+                       Optional<BinaryContentCreateRequest> profileCreateRequest) {
+        // 수정할 User 꺼내기
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User를 찾을 수 없습니다. id=" + userId));
+
+        String newUsername = userUpdateRequest.newUsername();
+        String newEmail = userUpdateRequest.newEmail();
+
+        // 중복 검사 : 바꾸려는 값이 있고, 지금 값과 다를 때만
+        if (newUsername != null && !newUsername.equals(user.getUsername())
+        && userRepository.existsByUsername(newUsername)) {
+            throw new IllegalArgumentException("이미 사용 중인 username입니다: " + newUsername);
+        }
+        if (newEmail != null && !newEmail.equals(user.getEmail())
+                && userRepository.existsByEmail(newEmail)) {
+            throw new IllegalArgumentException("이미 사용 중인 email입니다: " + newEmail);
+        }
+
+        // 새 프로필 이미지 저장 (있을 때만)
+        UUID oldProfiled = user.getProfileId();
+        UUID newProfileId = null;
+        if (profileCreateRequest.isPresent()) {
+            BinaryContentCreateRequest profile = profileCreateRequest.get();
+            BinaryContent binaryContent = new BinaryContent(
+                    profile.fileName(), profile.contentType(), profile.bytes());
+            newProfileId = binaryContentRepository.save(binaryContent).getId();
+        }
+
+        // User 수정 후 저장
+        user.update(newUsername, newEmail, userUpdateRequest.newPassword(), newProfileId);
+        User savedUser = userRepository.save(user);
+
+        // 프로필을 바꿨고 옛 프로필이 있었다면 삭제
+        if (newProfileId != null && oldProfiled != null) {
+            binaryContentRepository.deleteById(oldProfiled);
+        }
+        return savedUser;
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.sprint.mission.discodeit;
 
 import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
 import com.sprint.mission.discodeit.dto.request.UserCreateRequest;
+import com.sprint.mission.discodeit.dto.request.UserUpdateRequest;
 import com.sprint.mission.discodeit.entity.*;
 import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
@@ -90,7 +91,11 @@ public class DiscodeitApplication {
         System.out.println("다건(" + userService.findAll().size() + "명): " + userService.findAll());
 
         System.out.println("[User] 3.수정");
-        userService.update(user1.getId(), "hyunseok2", null, null);
+        userService.update(
+                user1.getId(),
+                new UserUpdateRequest("hyunseok2", null, null),
+                Optional.of(new BinaryContentCreateRequest("new-profile.png", "image/png", new byte[]{4, 5}))
+        );
 
         System.out.println("[User] 4.수정 조회");
         System.out.println("수정 결과: " + userService.find(user1.getId()));
