@@ -12,4 +12,7 @@ public interface UserRepository {
     List<User> findAll();
     boolean existsById(UUID id);
     void deleteById(UUID id);
+
+    boolean existsByUsername(String username);
+    boolean existsByEmail(String email);
 }

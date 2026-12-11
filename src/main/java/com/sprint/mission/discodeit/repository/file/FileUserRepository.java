@@ -92,4 +92,16 @@ public class FileUserRepository implements UserRepository {
             throw new UncheckedIOException("User를 삭제할 수 없습니다. id=" + id, e);
         }
     }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return findAll().stream()
+                .anyMatch(user -> user.getUsername().equals(username));
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return findAll().stream()
+                .anyMatch(user -> user.getEmail().equals(email));
+    }
 }

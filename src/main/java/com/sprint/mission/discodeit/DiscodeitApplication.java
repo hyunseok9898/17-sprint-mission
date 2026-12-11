@@ -1,5 +1,7 @@
 package com.sprint.mission.discodeit;
 
+import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
+import com.sprint.mission.discodeit.dto.request.UserCreateRequest;
 import com.sprint.mission.discodeit.entity.*;
 import com.sprint.mission.discodeit.service.ChannelService;
 import com.sprint.mission.discodeit.service.MessageService;
@@ -11,12 +13,16 @@ import org.springframework.context.ConfigurableApplicationContext;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.UUID;
 
 @SpringBootApplication
 public class DiscodeitApplication {
     static User setupUser(UserService userService) {
-        User user = userService.create("woody", "woody@codeit.com", "woody1234");
+        User user = userService.create(
+                new UserCreateRequest("woody", "woody@codeit.com", "woody1234"),
+                Optional.empty()   // 프로필 없음
+        );
         return user;
     }
 
@@ -68,8 +74,14 @@ public class DiscodeitApplication {
         System.out.println("========== User 테스트 ==========");
 
         System.out.println("[User] 1.등록");
-        User user1 = userService.create("hyunseok", "hyunseok@example.com", "1234");
-        User user2 = userService.create("codeit", "codeit@example.com", "5678");
+        User user1 = userService.create(
+                new UserCreateRequest("hyunseok", "hyunseok@example.com", "1234"),
+                Optional.of(new BinaryContentCreateRequest("profile.png", "image/png", new byte[]{1, 2, 3}))
+        );
+        User user2 = userService.create(
+                new UserCreateRequest("codeit", "codeit@example.com", "5678"),
+                Optional.empty()
+        );
         System.out.println("등록: " + user1);
         System.out.println("등록: " + user2);
 
@@ -134,7 +146,10 @@ public class DiscodeitApplication {
         System.out.println("========== Message 테스트 ==========");
 
         // 메시지에 필요한 작성자와 채널 준비
-        User author = userService.create("writer", "writer@example.com", "0000");
+        User author = userService.create(
+                new UserCreateRequest("writer", "writer@example.com", "0000"),
+                Optional.empty()
+        );
         Channel channel = channelService.create(ChannelType.PUBLIC, "질문", "질문하는 채널");
 
         System.out.println("[Message] 1.등록");
@@ -171,7 +186,10 @@ public class DiscodeitApplication {
         System.out.println();
         System.out.println("========== Message 생성 검증 테스트 ==========");
 
-        User author = userService.create("checker", "checker@example.com", "0000");
+        User author = userService.create(
+                new UserCreateRequest("checker", "checker@example.com", "0000"),
+                Optional.empty()
+        );
         Channel channel = channelService.create(ChannelType.PUBLIC, "검증", "검증용 채널");
         int before = messageService.findAll().size();
 
