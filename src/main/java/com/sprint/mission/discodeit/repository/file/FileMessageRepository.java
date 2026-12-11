@@ -79,6 +79,13 @@ public class FileMessageRepository implements MessageRepository {
     }
 
     @Override
+    public List<Message> findAllByChannelId(UUID channelId) {
+        return findAll().stream()
+                .filter(message -> message.getChannelId().equals(channelId))
+                .toList();
+    }
+
+    @Override
     public boolean existsById(UUID id) {
         return Files.exists(resolvePath(id));       // 파일을 열지 않고 있는지만 확인
     }

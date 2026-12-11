@@ -12,6 +12,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
@@ -57,6 +58,7 @@ public class DiscodeitApplication {
         userTest(userService);
         authTest(authService, userService);
         channelTest(channelService);
+        privateChannelTest(channelService, userService);
         messageTest(messageService, userService, channelService);
         messageValidationTest(messageService, userService, channelService);
 
@@ -114,7 +116,9 @@ public class DiscodeitApplication {
         System.out.println();
     }
 
+
     private static void channelTest(ChannelService channelService) {
+        UUID viewerId = UUID.randomUUID();
         System.out.println("========== Channel 테스트 ==========");
 
         System.out.println("[Channel] 1.등록");
@@ -125,7 +129,7 @@ public class DiscodeitApplication {
 
         System.out.println("[Channel] 2.조회");
         System.out.println("단건: " + channelService.find(channel1.getId()));
-        System.out.println("다건(" + channelService.findAll().size() + "개): " + channelService.findAll());
+        System.out.println("다건(" + channelService.findAllByUserId(viewerId).size() + "개): " + channelService.findAllByUserId(viewerId));
 
         System.out.println("[Channel] 3.수정");
         channelService.update(channel1.getId(), "잡담", null);
@@ -137,12 +141,35 @@ public class DiscodeitApplication {
         channelService.delete(channel2.getId());
 
         System.out.println("[Channel] 6.삭제 확인");
-        System.out.println("남은 수: " + channelService.findAll().size());
+        System.out.println("남은 수: " + channelService.findAllByUserId(viewerId).size());
         try {
             channelService.find(channel2.getId());
         } catch (NoSuchElementException e) {
             System.out.println("삭제됨: " + e.getMessage());
         }
+        System.out.println();
+    }
+
+    private static void privateChannelTest(ChannelService channelService, UserService userService) {
+        System.out.println("========== PRIVATE 채널 테스트 ==========");
+
+        User member = userService.create(
+                new UserCreateRequest("member", "member@example.com", "1111"), Optional.empty());
+        User outsider = userService.create(
+                new UserCreateRequest("outsider", "outsider@example.com", "2222"), Optional.empty());
+
+        System.out.println("[Private] 1.생성");
+        Channel privateChannel = channelService.createPrivate(
+                new PrivateChannelCreateRequest(List.of(member.getId())));
+
+        System.out.println("[Private] 2.단건 조회 (participantIds에 member가 있어야 함)");
+        System.out.println(channelService.find(privateChannel.getId()));
+
+        System.out.println("[Private] 3.참여자의 채널 목록 (PRIVATE 포함)");
+        System.out.println(channelService.findAllByUserId(member.getId()));
+
+        System.out.println("[Private] 4.비참여자의 채널 목록 (PRIVATE 없어야 함)");
+        System.out.println(channelService.findAllByUserId(outsider.getId()));
         System.out.println();
     }
 

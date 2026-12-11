@@ -2,16 +2,21 @@ package com.sprint.mission.discodeit.service.basic;
 
 import com.sprint.mission.discodeit.dto.request.PrivateChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.request.PublicChannelCreateRequest;
+import com.sprint.mission.discodeit.dto.response.ChannelDto;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
+import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.entity.ReadStatus;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
+import com.sprint.mission.discodeit.repository.MessageRepository;
 import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.ChannelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
@@ -22,6 +27,7 @@ public class BasicChannelService implements ChannelService {
     private final ChannelRepository channelRepository;
     private final ReadStatusRepository readStatusRepository;
     private final UserRepository userRepository;
+    private final MessageRepository messageRepository;
 
     @Override
     public Channel createPublic(PublicChannelCreateRequest request) {
@@ -52,19 +58,36 @@ public class BasicChannelService implements ChannelService {
     }
 
     @Override
-    public Channel find(UUID id) {
-        return channelRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + id));
+    public ChannelDto find(UUID channelId) {
+        Channel channel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + channelId));
+        return toDto(channel);
     }
 
     @Override
-    public List<Channel> findAll() {
-        return channelRepository.findAll();
+    public List<ChannelDto> findAllByUserId(UUID userId) {
+        // 이 사람이 참여한 채널 id 모으기
+        List<UUID> joinedChannelIds = new ArrayList<>();
+        for (ReadStatus readStatus : readStatusRepository.findAllByUserId(userId)) {
+            joinedChannelIds.add(readStatus.getChannelId());
+        }
+
+        // 전체 채널 중에서 볼 수 있는 것만 골라 DTO로
+        List<ChannelDto> result = new ArrayList<>();
+        for (Channel channel : channelRepository.findAll()) {
+            boolean isPublic = channel.getType() == ChannelType.PUBLIC;
+            boolean isJoined = joinedChannelIds.contains(channel.getId());
+            if (isPublic || isJoined) {
+                result.add(toDto(channel));
+            }
+        }
+        return result;
     }
 
     @Override
     public Channel update(UUID id, String name, String description) {
-        Channel channel = find(id);
+        Channel channel = channelRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + id));
         channel.update(name, description);
         return channelRepository.save(channel);
     }
@@ -75,5 +98,25 @@ public class BasicChannelService implements ChannelService {
             throw new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + id);
         }
         channelRepository.deleteById(id);
+    }
+    private ChannelDto toDto(Channel channel) {
+        // ① 가장 최근 메시지 시간 찾기
+        Instant lastMessageAt = null;
+        for (Message message : messageRepository.findAllByChannelId(channel.getId())) {
+            if (lastMessageAt == null || message.getCreatedAt().isAfter(lastMessageAt)) {
+                lastMessageAt = message.getCreatedAt();
+            }
+        }
+
+        // ② PRIVATE이면 참여자 id 모으기
+        List<UUID> participantIds = new ArrayList<>();
+        if (channel.getType() == ChannelType.PRIVATE) {
+            for (ReadStatus readStatus : readStatusRepository.findAllByChannelId(channel.getId())) {
+                participantIds.add(readStatus.getUserId());
+            }
+        }
+
+        // ③ 상자에 담기
+        return ChannelDto.from(channel, lastMessageAt, participantIds);
     }
 }
