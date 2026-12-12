@@ -132,7 +132,7 @@ public class DiscodeitApplication {
         System.out.println("다건(" + channelService.findAllByUserId(viewerId).size() + "개): " + channelService.findAllByUserId(viewerId));
 
         System.out.println("[Channel] 3.수정");
-        channelService.update(channel1.getId(), "잡담", null);
+        channelService.update(channel1.getId(), new ChannelUpdateRequest("잡담", null));
 
         System.out.println("[Channel] 4.수정 조회");
         System.out.println("수정 결과: " + channelService.find(channel1.getId()));

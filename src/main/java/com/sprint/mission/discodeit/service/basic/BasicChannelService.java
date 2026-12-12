@@ -1,5 +1,6 @@
 package com.sprint.mission.discodeit.service.basic;
 
+import com.sprint.mission.discodeit.dto.request.ChannelUpdateRequest;
 import com.sprint.mission.discodeit.dto.request.PrivateChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.request.PublicChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.response.ChannelDto;
@@ -85,19 +86,33 @@ public class BasicChannelService implements ChannelService {
     }
 
     @Override
-    public Channel update(UUID id, String name, String description) {
-        Channel channel = channelRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + id));
-        channel.update(name, description);
+    public Channel update(UUID channelId, ChannelUpdateRequest request) {
+        Channel channel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + channelId));
+        // PRIVATE 채널은 수정 불가
+        if (channel.getType() == ChannelType.PRIVATE) {
+            throw new IllegalArgumentException("PRIVATE 채널은 수정할 수 없습니다. id=" + channelId);
+        }
+
+        channel.update(request.newName(), request.newDescription());
         return channelRepository.save(channel);
     }
 
     @Override
-    public void delete(UUID id) {
-        if (!channelRepository.existsById(id)) {
-            throw new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + id);
+    public void delete(UUID channelId) {
+        if (!channelRepository.existsById(channelId)) {
+            throw new NoSuchElementException("Channel을 찾을 수 없습니다. id=" + channelId);
         }
-        channelRepository.deleteById(id);
+
+        // 이 채널의 메시지 삭제
+        for (Message message : messageRepository.findAllByChannelId(channelId)) {
+            messageRepository.deleteById(message.getId());
+        }
+        // 이 채널의 ReadStatus 삭제
+        for (ReadStatus readStatus : readStatusRepository.findAllByChannelId(channelId)) {
+            readStatusRepository.deleteById(readStatus.getId());
+        }
+        channelRepository.deleteById(channelId);
     }
     private ChannelDto toDto(Channel channel) {
         // ① 가장 최근 메시지 시간 찾기
