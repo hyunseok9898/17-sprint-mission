@@ -201,10 +201,11 @@ public class DiscodeitApplication {
 
         System.out.println("[Message] 2.조회");
         System.out.println("단건: " + messageService.find(message1.getId()));
-        System.out.println("다건(" + messageService.findAll().size() + "개): " + messageService.findAll());
+        System.out.println("다건(" + messageService.findAllByChannelId(channel.getId()).size() + "개): "
+                + messageService.findAllByChannelId(channel.getId()));
 
         System.out.println("[Message] 3.수정");
-        messageService.update(message1.getId(), "안녕하세요! 수정된 메시지입니다");
+        messageService.update(message1.getId(), new MessageUpdateRequest("안녕하세요! 수정된 메시지입니다"));
 
         System.out.println("[Message] 4.수정 조회");
         System.out.println("수정 결과: " + messageService.find(message1.getId()));
@@ -213,7 +214,7 @@ public class DiscodeitApplication {
         messageService.delete(message2.getId());
 
         System.out.println("[Message] 6.삭제 확인");
-        System.out.println("남은 수: " + messageService.findAll().size());
+        System.out.println("남은 수: " + messageService.findAllByChannelId(channel.getId()).size());
         try {
             messageService.find(message2.getId());
         } catch (NoSuchElementException e) {
@@ -232,7 +233,7 @@ public class DiscodeitApplication {
                 Optional.empty()
         );
         Channel channel = channelService.createPublic(new PublicChannelCreateRequest("검증", "검증용 채널"));
-        int before = messageService.findAll().size();
+        int before = messageService.findAllByChannelId(channel.getId()).size();
 
         System.out.println("[검증] 1.없는 작성자로 생성");
         try {
@@ -256,7 +257,7 @@ public class DiscodeitApplication {
         System.out.println("성공: " + ok);
 
         System.out.println("[검증] 4.저장 개수 확인");
-        System.out.println("검증 전 " + before + "개 → 검증 후 " + messageService.findAll().size() + "개");
+        System.out.println("검증 전 " + before + "개 → 검증 후 " + messageService.findAllByChannelId(channel.getId()).size() + "개");
     }
 
     private static void authTest(AuthService authService, UserService userService) {
