@@ -33,7 +33,9 @@ public class DiscodeitApplication {
     }
 
     static void messageCreateTest(MessageService messageService, Channel channel, User author) {
-        Message message = messageService.create("안녕하세요.", channel.getId(), author.getId());
+        Message message = messageService.create(
+                new MessageCreateRequest("안녕하세요.", channel.getId(), author.getId()),
+                List.of());
         System.out.println("메시지 생성: " + message.getId());
     }
     public static void main(String[] args) {
@@ -186,8 +188,14 @@ public class DiscodeitApplication {
         Channel channel = channelService.createPublic(new PublicChannelCreateRequest( "질문", "질문하는 채널"));
 
         System.out.println("[Message] 1.등록");
-        Message message1 = messageService.create("안녕하세요", channel.getId(), author.getId());
-        Message message2 = messageService.create("반갑습니다", channel.getId(), author.getId());
+        Message message1 = messageService.create(
+                new MessageCreateRequest("안녕하세요", channel.getId(), author.getId()),
+                List.of(
+                        new BinaryContentCreateRequest("photo.png", "image/png", new byte[]{1, 2}),
+                        new BinaryContentCreateRequest("memo.txt", "text/plain", new byte[]{3})
+                ));
+        Message message2 = messageService.create(new MessageCreateRequest("반갑습니다..", channel.getId(), author.getId()),
+                List.of());
         System.out.println("등록: " + message1);
         System.out.println("등록: " + message2);
 
@@ -228,20 +236,23 @@ public class DiscodeitApplication {
 
         System.out.println("[검증] 1.없는 작성자로 생성");
         try {
-            messageService.create("유령 메시지", channel.getId(), UUID.randomUUID());
+            messageService.create(new MessageCreateRequest("유령 메시지.", channel.getId(), UUID.randomUUID()),
+                    List.of());
         } catch (NoSuchElementException e) {
             System.out.println("실패: " + e.getMessage());
         }
 
         System.out.println("[검증] 2.없는 채널로 생성");
         try {
-            messageService.create("갈 곳 없는 메시지", UUID.randomUUID(), author.getId());
+            messageService.create(new MessageCreateRequest("갈 곳 없는 메시지.", UUID.randomUUID(), author.getId()),
+                    List.of());
         } catch (NoSuchElementException e) {
             System.out.println("실패: " + e.getMessage());
         }
 
         System.out.println("[검증] 3.정상 id로 생성");
-        Message ok = messageService.create("정상 메시지", channel.getId(), author.getId());
+        Message ok = messageService.create(new MessageCreateRequest("정상 메시지.", channel.getId(), author.getId()),
+                List.of());
         System.out.println("성공: " + ok);
 
         System.out.println("[검증] 4.저장 개수 확인");
